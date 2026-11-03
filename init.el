@@ -1857,7 +1857,10 @@ See `tide-tsserver-executable'."
   :demand t
   :config
   (when (and wsl-p rdi-p)
-    (setopt nuget-config-file "/mnt/c/Users/lecardos/AppData/Roaming/NuGet/NuGet.Config")))
+    (setopt nuget-config-file "/mnt/c/Users/lecardos/AppData/Roaming/NuGet/NuGet.Config"))
+
+  (when rdi-p
+    (setopt nuget-default-source-list '(("RDI" . "lcardoso")))))
 
 (use-package project-extra
   :demand t
@@ -1874,32 +1877,27 @@ See `tide-tsserver-executable'."
 (use-package rdi
   :if rdi-p
   :demand t
-  :after (nuget project-root-dir)
+  :after project-root-dir
   :config
-  (cond (system-windows-p
-         (setopt np6-bugs-root-directory (expand-file-name "~/OneDrive - Capgemini/Documents/bugs/"))
-         (setopt np6-env-root-directory (expand-file-name "~/OneDrive - Capgemini/Documents/env/"))
-         (setopt np6-plugins-src-directory "c:/Dev/NpSharpRoot/Plugins/")
-         (setopt np6-np61-src-directory "c:/Dev/np61/"))
-        (wsl-p
-         (require 'wsl-extra)
-         (setopt np6-bugs-root-directory (expand-file-name "~/Documents/bugs/"))
-         (setopt np6-env-root-directory (expand-file-name "~/Documents/env/"))
-         (setopt np6-plugins-src-directory (expand-file-name "~/Dev/rdi/NpSharpRoot/Plugins/"))
-         (setopt np6-np61-src-directory (expand-file-name "~/Dev/rdi/np61/"))))
+  (let ((doc-dir (seq-find #'file-directory-p
+                           (list (expand-file-name "~/OneDrive - Capgemini/Documents/")
+                                 (expand-file-name "~/Documents/"))))
+        (dev-dir (seq-find #'file-directory-p
+                           (list "C:/Dev/"
+                                 (expand-file-name "~/Dev/rdi/")))))
 
-  (setopt nuget-default-source-list '(("RDI" . "lcardoso")))
+    (message "RDI Documents directory: %s, Development directory: %s" doc-dir dev-dir)
 
-  (add-to-list 'project-root-up-directory-list np6-bugs-root-directory)
-  (add-to-list 'project-root-up-directory-list np6-env-root-directory)
+    (setopt np6-bugs-root-directory (file-name-concat doc-dir "bugs/"))
+    (setopt np6-env-root-directory (file-name-concat doc-dir "env/"))
+    (setopt np6-plugins-src-directory (file-name-concat dev-dir "NpSharpRoot/Plugins/"))
+    (setopt np6-np61-src-directory (file-name-concat dev-dir "np61/"))
 
-  (dolist (dir (cond (system-windows-p
-                      (list (expand-file-name "~/OneDrive - Capgemini/Documents/admin/")
-                            (expand-file-name "~/OneDrive - Capgemini/Documents/dev/")))
-                     (wsl-p
-                      (list (expand-file-name "~/Documents/admin/")
-                            (expand-file-name "~/Documents/dev/")))))
-    (add-to-list 'project-root-directory-list dir)))
+    (add-to-list 'project-root-up-directory-list np6-bugs-root-directory)
+    (add-to-list 'project-root-up-directory-list np6-env-root-directory)
+
+    (add-to-list 'project-root-directory-list (file-name-concat doc-dir "admin/"))
+    (add-to-list 'project-root-directory-list (file-name-concat doc-dir "dev/"))))
 
 (use-package recentf-extra
   :defer t
