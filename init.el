@@ -1879,12 +1879,13 @@ See `tide-tsserver-executable'."
   :demand t
   :after project-root-dir
   :config
-  (let ((doc-dir (seq-find #'file-directory-p
-                           (list (expand-file-name "~/OneDrive - Capgemini/Documents/")
-                                 (expand-file-name "~/Documents/"))))
-        (dev-dir (seq-find #'file-directory-p
-                           (list "C:/Dev/"
-                                 (expand-file-name "~/Dev/rdi/")))))
+  (let* ((onedrive (expand-file-name "~/OneDrive - Capgemini/Documents/"))
+         (docs (expand-file-name "~/Documents/"))
+         (doc-dir (if (string= (ignore-errors (file-truename onedrive))
+                               (ignore-errors (file-truename docs)))
+                      docs
+                    (seq-find #'file-directory-p (list onedrive docs))))
+         (dev-dir (seq-find #'file-directory-p (list "C:/Dev/" (expand-file-name "~/Dev/rdi/")))))
 
     (message "RDI Documents directory: %s, Development directory: %s" doc-dir dev-dir)
 
