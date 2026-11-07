@@ -1872,7 +1872,17 @@ See `tide-tsserver-executable'."
 
 (use-package project-root-dir
   :demand t
-  :after project)
+  :after project
+  :config
+
+  (when (eq system-type 'gnu/linux)
+    (dolist (path (list "/etc/"
+                        (expand-file-name "~/.config/")
+                        (expand-file-name "~/.local/")
+                        (expand-file-name "~/Documents")
+                        (expand-file-name "~/Documentos")))
+      (when (file-directory-p path)
+        (add-to-list 'project-root-directory-list path)))))
 
 (use-package rdi
   :if rdi-p
