@@ -189,10 +189,15 @@ a frame is displayed on."
         ;; Set font size of new frames
         (add-hook 'after-make-frame-functions 'dynamic-font-size-reset)
         ;; Set font size when a frame moves to a different monitor
-        (add-hook 'move-frame-functions 'dynamic-font-size-reset-when-monitor-change))
-    ;; Unset font size of new frames
+        (add-hook 'move-frame-functions 'dynamic-font-size-reset-when-monitor-change)
+        ;; WORKAROUND Set font size when a frame resizes. In WSL2 environment, Windows triggers the
+        ;; after-make-frame-functions hook too early and the frame still doesn't have the correct
+        ;; monitor-id, also Windows doesn't trigger the move-frame-functions when a frame moves to a
+        ;; different monitor.
+        (add-hook 'window-size-change-functions 'dynamic-font-size-reset-when-monitor-change))
+    ;; Unset hooks
     (remove-hook 'after-make-frame-functions 'dynamic-font-size-reset)
-    ;; Unset font size when a frame moves to a different monitor
+    (remove-hook 'move-frame-functions 'dynamic-font-size-reset-when-monitor-change)
     (remove-hook 'move-frame-functions 'dynamic-font-size-reset-when-monitor-change)))
 
 (provide 'dynamic-font-size)
