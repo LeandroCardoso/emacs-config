@@ -25,6 +25,7 @@ sudo pacman -S 7zip \
                noto-fonts-cjk \
                noto-fonts-emoji \
                noto-fonts-extra \
+               nuget \
                openssh \
                pkgfile \
                python \
